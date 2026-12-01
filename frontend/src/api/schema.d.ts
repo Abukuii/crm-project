@@ -2355,6 +2355,11 @@ export interface components {
             units?: components["schemas"]["ProductUnitRequest"][];
             barcodes?: string[];
             prices?: components["schemas"]["PriceRequest"][];
+            /** Format: decimal */
+            opening_qty?: string;
+            /** Format: decimal */
+            opening_cost?: string;
+            opening_warehouse?: number | null;
         };
         PatchedPurchaseRequest: {
             kind?: components["schemas"]["PurchaseKindEnum"];
@@ -2555,6 +2560,11 @@ export interface components {
             units?: components["schemas"]["ProductUnitRequest"][];
             barcodes?: string[];
             prices?: components["schemas"]["PriceRequest"][];
+            /** Format: decimal */
+            opening_qty?: string;
+            /** Format: decimal */
+            opening_cost?: string;
+            opening_warehouse?: number | null;
         };
         /** @description Qo'shimcha birlik: yozishda ``unit/factor/barcode``, o'qishda qo'shimcha ``unit_short``. */
         ProductUnit: {

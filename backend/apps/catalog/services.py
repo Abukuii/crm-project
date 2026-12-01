@@ -146,3 +146,30 @@ def save_product(
         after={"name": product.name, "sku": product.sku, "prices": price_changes},
     )
     return product
+
+
+@transaction.atomic
+def store_opening_stock(*, tenant, user, product, warehouse, qty, cost, request=None):
+    """Yangi mahsulotning boshlang'ich qoldig'i — "Boshlang'ich qoldiq" kirim hujjati sifatida.
+
+    Qoldiq hech qachon to'g'ridan-to'g'ri yozilmaydi: har bir harakat hujjatga bog'langan bo'lishi
+    kerak, shunda tannarx va tarix to'g'ri qoladi.
+    """
+    from apps.core.money import UZS
+    from apps.purchasing.models import Purchase
+    from apps.purchasing.services import post_purchase, save_draft
+
+    doc = save_draft(
+        tenant=tenant,
+        user=user,
+        request=request,
+        data={
+            "kind": Purchase.KIND_OPENING,
+            "warehouse": warehouse,
+            "currency": UZS,
+            "note": f"Mahsulot qo'shishda: {product.name}",
+            "lines": [{"product": product, "unit": product.base_unit, "qty": qty, "price": cost}],
+        },
+    )
+    post_purchase(tenant=tenant, user=user, purchase=doc, request=request)
+    return doc

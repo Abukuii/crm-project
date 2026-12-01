@@ -3,6 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from apps.core.serializers import TenantContextMixin, TenantRelatedField
+from apps.inventory.models import Warehouse
 
 from .models import Barcode, Brand, Category, PriceHistory, PriceType, Product, Unit
 
@@ -86,6 +87,18 @@ class ProductSerializer(TenantContextMixin, serializers.ModelSerializer):
     barcodes = BaseBarcodesField(required=False)
     prices = PriceSerializer(many=True, required=False)
 
+    # Yangi mahsulot yaratilganda boshlang'ich qoldiq ("Boshlang'ich qoldiq" kirim hujjati).
+    # Faqat yaratishda ishlaydi: mavjud mahsulot qoldig'i kirim/chiqim hujjatlari orqali o'zgaradi.
+    opening_qty = serializers.DecimalField(
+        max_digits=14, decimal_places=3, min_value=Decimal("0"), required=False, write_only=True
+    )
+    opening_cost = serializers.DecimalField(
+        max_digits=18, decimal_places=4, min_value=Decimal("0"), required=False, write_only=True
+    )
+    opening_warehouse = TenantRelatedField(
+        queryset=Warehouse.objects.all(), required=False, allow_null=True, write_only=True
+    )
+
     category_name = serializers.CharField(
         source="category.name", read_only=True, default=None, allow_null=True
     )
@@ -112,6 +125,9 @@ class ProductSerializer(TenantContextMixin, serializers.ModelSerializer):
             "units",
             "barcodes",
             "prices",
+            "opening_qty",
+            "opening_cost",
+            "opening_warehouse",
             "created_at",
             "updated_at",
         ]
@@ -160,20 +176,68 @@ class ProductSerializer(TenantContextMixin, serializers.ModelSerializer):
                 raise serializers.ValidationError({"prices": "Narx turlari takrorlanmasin"})
             if not self.user.has_perm_code("price.edit") and (self.instance is not None or prices):
                 raise serializers.ValidationError({"prices": "Narxni o'zgartirishga ruxsat yo'q"})
+
+        self._validate_opening(attrs, base_unit)
         return attrs
 
-    def create(self, validated_data):
-        from .services import save_product
+    def _validate_opening(self, attrs, base_unit) -> None:
+        """Boshlang'ich qoldiq faqat yangi mahsulotda va faqat ombor huquqi bilan."""
+        qty = attrs.get("opening_qty")
+        if not qty:
+            attrs.pop("opening_qty", None)
+            attrs.pop("opening_cost", None)
+            attrs.pop("opening_warehouse", None)
+            return
+        if self.instance is not None:
+            raise serializers.ValidationError(
+                {"opening_qty": "Mavjud mahsulot qoldig'i kirim hujjati orqali o'zgartiriladi"}
+            )
+        if not self.user.has_perm_code("inventory.manage"):
+            raise serializers.ValidationError({"opening_qty": "Qoldiq kiritishga ruxsat yo'q"})
+        if attrs.get("opening_cost") is None:
+            raise serializers.ValidationError(
+                {"opening_cost": "Qoldiq kiritilsa, tannarx ham kerak"}
+            )
+        if base_unit is not None and not base_unit.allow_fraction:
+            if qty != qty.to_integral_value():
+                raise serializers.ValidationError(
+                    {"opening_qty": f"{base_unit.name}: butun son kiriting"}
+                )
+        if attrs.get("opening_warehouse") is None:
+            warehouse = Warehouse.objects.filter(tenant=self.tenant, is_active=True).first()
+            if warehouse is None:
+                raise serializers.ValidationError({"opening_warehouse": "Faol ombor topilmadi"})
+            attrs["opening_warehouse"] = warehouse
 
-        return save_product(
-            tenant=self.tenant,
-            user=self.user,
-            data=validated_data,
-            request=self.context.get("request"),
+    def create(self, validated_data):
+        from .services import save_product, store_opening_stock
+
+        opening = {
+            "qty": validated_data.pop("opening_qty", None),
+            "cost": validated_data.pop("opening_cost", None),
+            "warehouse": validated_data.pop("opening_warehouse", None),
+        }
+        request = self.context.get("request")
+        product = save_product(
+            tenant=self.tenant, user=self.user, data=validated_data, request=request
         )
+        if opening["qty"]:
+            store_opening_stock(
+                tenant=self.tenant,
+                user=self.user,
+                product=product,
+                warehouse=opening["warehouse"],
+                qty=opening["qty"],
+                cost=opening["cost"],
+                request=request,
+            )
+        return product
 
     def update(self, instance, validated_data):
         from .services import save_product
+
+        for key in ("opening_qty", "opening_cost", "opening_warehouse"):
+            validated_data.pop(key, None)
 
         return save_product(
             tenant=self.tenant,

@@ -213,12 +213,15 @@ function PaymentModal({
   const [amounts, setAmounts] = useState<Record<Method, string>>({ cash: "", card: "", transfer: "", credit: "" });
   const [received, setReceived] = useState("");
   const [due, setDue] = useState("");
+  // Odatda bitta usul bilan to'lanadi; bir nechta usulga bo'lish kerak bo'lsagina maydonlar ochiladi
+  const [split, setSplit] = useState(false);
 
   useEffect(() => {
     if (open) {
       setAmounts({ cash: String(total), card: "", transfer: "", credit: "" });
       setReceived("");
       setDue("");
+      setSplit(false);
     }
   }, [open, total]);
 
@@ -226,6 +229,8 @@ function PaymentModal({
   const left = round2(total - paid);
   const change = n(received) > n(amounts.cash) ? round2(n(received) - n(amounts.cash)) : 0;
   const creditWithoutCustomer = n(amounts.credit) > 0 && !customer;
+  const used = METHODS.filter((m) => n(amounts[m]) > 0);
+  const single = !split && used.length === 1 ? used[0] : null;
 
   const setOnly = (m: Method) => setAmounts({ cash: "", card: "", transfer: "", credit: "", [m]: String(total) });
   const fillRest = (m: Method) => setAmounts((a) => ({ ...a, [m]: String(round2(n(a[m]) + left)) }));
@@ -250,62 +255,126 @@ function PaymentModal({
               )
             }
           >
-            Sotish · {formatMoney(total)}
+            {t("Sotish")} · {formatMoney(total)}
           </Button>
         </>
       }
     >
       <div className="space-y-4">
         <div className="rounded-xl bg-surface-2 p-4 text-center">
-          <p className="text-sm text-muted">{t("To'lanadigan summa")}</p>
+          <p className="text-sm text-muted">{t("Mijoz to'laydigan summa")}</p>
           <p className="text-3xl font-bold num">{formatMoney(total)}</p>
         </div>
-        <div className="grid grid-cols-4 gap-2">
-          {METHODS.map((m) => (
-            <Button key={m} variant={n(amounts[m]) === total ? "primary" : "secondary"} size="sm" onClick={() => setOnly(m)}>
-              {t(PAYMENT_LABELS[m] ?? m)}
-            </Button>
-          ))}
+
+        <div>
+          <p className="mb-1.5 text-sm font-medium">{t("Mijoz qanday to'laydi?")}</p>
+          <div className="grid grid-cols-4 gap-2">
+            {METHODS.map((m) => (
+              <Button
+                key={m}
+                variant={!split && n(amounts[m]) === total ? "primary" : "secondary"}
+                size="sm"
+                onClick={() => (setSplit(false), setOnly(m))}
+              >
+                {t(PAYMENT_LABELS[m] ?? m)}
+              </Button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs text-muted">
+            {single
+              ? t("Butun summa «{m}» usulida. Bo'lib to'lansa — pastdagi havolani bosing.", {
+                  m: t(PAYMENT_LABELS[single] ?? single),
+                })
+              : t("Summani usullarga bo'lib yozing — jami to'lanadigan summaga teng bo'lsin.")}
+          </p>
         </div>
-        <div className="space-y-2">
-          {METHODS.map((m) => (
-            <div key={m} className="flex items-end gap-2">
-              <div className="flex-1">
-                <Input
-                  label={t(PAYMENT_LABELS[m] ?? m)}
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  value={amounts[m]}
-                  onChange={(e) => setAmounts({ ...amounts, [m]: e.target.value })}
-                />
+
+        {!split ? (
+          <button
+            type="button"
+            className="text-sm font-medium text-brand underline-offset-2 hover:underline"
+            onClick={() => setSplit(true)}
+          >
+            {t("Bir nechta usulda to'laydi (masalan: yarmi naqd, yarmi karta)")}
+          </button>
+        ) : (
+          <div className="space-y-2 rounded-xl border border-border p-3">
+            <p className="text-sm font-medium">{t("Har bir usul uchun summani yozing")}</p>
+            {METHODS.map((m) => (
+              <div key={m} className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Input
+                    label={t(PAYMENT_LABELS[m] ?? m)}
+                    placeholder={t("0 — bu usulda to'lanmaydi")}
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    value={amounts[m]}
+                    onChange={(e) => setAmounts({ ...amounts, [m]: e.target.value })}
+                  />
+                </div>
+                {left > 0 && (
+                  <Button variant="ghost" size="sm" className="mb-1" onClick={() => fillRest(m)}>
+                    {t("Qolganini shu yerga")}
+                  </Button>
+                )}
               </div>
-              {left > 0 && (
-                <Button variant="ghost" size="sm" className="mb-1" onClick={() => fillRest(m)}>{t("+ qoldiq")}</Button>
-              )}
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
+
         {n(amounts.cash) > 0 && (
-          <div className="grid grid-cols-2 gap-3 rounded-xl border border-border p-3">
-            <Input label={t("Mijoz bergan naqd")} type="number" inputMode="decimal" value={received} onChange={(e) => setReceived(e.target.value)} />
-            <div>
+          <div className="grid grid-cols-2 items-end gap-3 rounded-xl border border-border p-3">
+            <Input
+              label={t("Mijoz qancha pul berdi?")}
+              placeholder={t("Masalan: {n}", { n: formatNumber(Math.ceil(n(amounts.cash) / 10000) * 10000, 0) })}
+              hint={t("Qaytimni hisoblash uchun — ixtiyoriy")}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              value={received}
+              onChange={(e) => setReceived(e.target.value)}
+            />
+            <div className="pb-1">
               <p className="text-sm font-medium">{t("Qaytim")}</p>
-              <p className="mt-2 text-xl font-semibold text-success num">{formatMoney(change)}</p>
+              <p className="mt-1 text-xl font-semibold text-success num">{formatMoney(change)}</p>
             </div>
           </div>
         )}
+
         {n(amounts.credit) > 0 && (
           <div className="space-y-2 rounded-xl border border-warning/40 bg-warning/5 p-3">
             {creditWithoutCustomer ? (
-              <p className="text-sm text-danger">{t("Nasiya uchun mijozni tanlang")}</p>
+              <p className="text-sm text-danger">
+                {t("Nasiya uchun mijozni tanlang — qarz kimdaligi yozilishi kerak")}
+              </p>
             ) : (
-              <Input label={t("To'lov muddati (ixtiyoriy)")} type="date" min={isoDate()} value={due} onChange={(e) => setDue(e.target.value)} />
+              <>
+                <p className="text-sm">
+                  {t("{name} nomiga {sum} qarz yoziladi", {
+                    name: customer?.name ?? "",
+                    sum: formatMoney(n(amounts.credit)),
+                  })}
+                </p>
+                <Input
+                  label={t("Qachon to'lab beradi?")}
+                  hint={t("Bo'sh qoldirsangiz ham bo'ladi — faqat eslatma uchun")}
+                  type="date"
+                  min={isoDate()}
+                  value={due}
+                  onChange={(e) => setDue(e.target.value)}
+                />
+              </>
             )}
           </div>
         )}
+
         <p className={cn("text-center text-sm font-medium", left === 0 ? "text-success" : "text-danger")}>
-          {left === 0 ? t("Summa to'g'ri") : left > 0 ? t("Yana {sum} kerak", { sum: formatMoney(left) }) : t("{sum} ortiqcha", { sum: formatMoney(-left) })}
+          {left === 0
+            ? t("Summa to'g'ri — sotishga tayyor")
+            : left > 0
+              ? t("Yana {sum} kerak", { sum: formatMoney(left) })
+              : t("{sum} ortiqcha", { sum: formatMoney(-left) })}
         </p>
       </div>
     </Modal>

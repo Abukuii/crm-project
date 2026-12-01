@@ -47,11 +47,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  /** Maydon ostidagi kichik izoh: nima yozilishini tushuntiradi. */
+  hint?: ReactNode;
   icon?: ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, icon, className, id, ...props },
+  { label, error, hint, icon, className, id, ...props },
   ref,
 ) {
   const inputId = id ?? props.name;
@@ -78,7 +80,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           {...props}
         />
       </span>
-      {error && <span className="text-xs text-danger">{error}</span>}
+      {error ? (
+        <span className="text-xs text-danger">{error}</span>
+      ) : (
+        hint && <span className="block text-xs text-muted">{hint}</span>
+      )}
     </label>
   );
 });
@@ -141,8 +147,12 @@ export function EmptyState({
 
 export const Select = forwardRef<
   HTMLSelectElement,
-  React.SelectHTMLAttributes<HTMLSelectElement> & { label?: string; error?: string }
->(function Select({ label, error, className, id, children, ...props }, ref) {
+  React.SelectHTMLAttributes<HTMLSelectElement> & {
+    label?: string;
+    error?: string;
+    hint?: ReactNode;
+  }
+>(function Select({ label, error, hint, className, id, children, ...props }, ref) {
   const selectId = id ?? props.name;
   return (
     <label className="block space-y-1.5" htmlFor={selectId}>
@@ -159,15 +169,19 @@ export const Select = forwardRef<
       >
         {children}
       </select>
-      {error && <span className="text-xs text-danger">{error}</span>}
+      {error ? (
+        <span className="text-xs text-danger">{error}</span>
+      ) : (
+        hint && <span className="block text-xs text-muted">{hint}</span>
+      )}
     </label>
   );
 });
 
 export const Textarea = forwardRef<
   HTMLTextAreaElement,
-  React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string }
->(function Textarea({ label, className, id, ...props }, ref) {
+  React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; hint?: ReactNode }
+>(function Textarea({ label, hint, className, id, ...props }, ref) {
   const areaId = id ?? props.name;
   return (
     <label className="block space-y-1.5" htmlFor={areaId}>
@@ -182,6 +196,7 @@ export const Textarea = forwardRef<
         )}
         {...props}
       />
+      {hint && <span className="block text-xs text-muted">{hint}</span>}
     </label>
   );
 });

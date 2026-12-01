@@ -214,3 +214,77 @@ class TestCategories:
         response = owner_api.delete(f"/api/v1/catalog/categories/{cat['id']}/")
         assert response.status_code == 409
         assert response.json()["error"]["code"] == "protected"
+
+
+class TestOpeningStock:
+    """Mahsulot qo'shishda kiritilgan qoldiq — kirim hujjati orqali o'tadi."""
+
+    def test_creates_posted_opening_document(self, owner_api, tenant, refs):
+        from apps.inventory.models import StockBalance, Warehouse
+        from apps.purchasing.models import Purchase
+
+        response = owner_api.post(
+            URL,
+            _payload(refs, opening_qty="120", opening_cost="42000"),
+            format="json",
+        )
+        assert response.status_code == 201, response.json()
+        product = Product.objects.get(pk=response.json()["id"])
+
+        doc = Purchase.objects.get(tenant=tenant, kind=Purchase.KIND_OPENING)
+        assert doc.status == Purchase.POSTED
+        assert doc.warehouse == Warehouse.objects.get(tenant=tenant)
+
+        balance = StockBalance.objects.get(tenant=tenant, product=product)
+        assert balance.qty == Decimal("120.000")
+        assert balance.avg_cost == Decimal("42000.0000")
+
+    def test_qty_without_cost_is_rejected(self, owner_api, tenant, refs):
+        response = owner_api.post(URL, _payload(refs, opening_qty="5"), format="json")
+        assert response.status_code == 400
+        assert "opening_cost" in str(response.json())
+        assert not Product.objects.filter(tenant=tenant).exists()
+
+    def test_zero_qty_creates_no_document(self, owner_api, tenant, refs):
+        from apps.purchasing.models import Purchase
+
+        response = owner_api.post(URL, _payload(refs, opening_qty="0"), format="json")
+        assert response.status_code == 201, response.json()
+        assert not Purchase.objects.filter(tenant=tenant).exists()
+
+    def test_fraction_rejected_for_whole_unit(self, owner_api, refs):
+        response = owner_api.post(
+            URL, _payload(refs, opening_qty="1.5", opening_cost="1000"), format="json"
+        )
+        assert response.status_code == 400
+        assert "opening_qty" in str(response.json())
+
+    def test_ignored_on_update(self, owner_api, tenant, refs):
+        from apps.purchasing.models import Purchase
+
+        product = owner_api.post(URL, _payload(refs), format="json").json()
+        response = owner_api.patch(
+            f"{URL}{product['id']}/", {"opening_qty": "10", "opening_cost": "1000"}, format="json"
+        )
+        assert response.status_code == 400
+        assert not Purchase.objects.filter(tenant=tenant).exists()
+
+    def test_needs_inventory_permission(self, api, tenant, refs):
+        """Katalogni boshqara oladigan, lekin omborga ruxsati yo'q xodim qoldiq kirita olmaydi."""
+        from apps.accounts.models import Role, User
+
+        role = Role.objects.create(tenant=tenant, name="Katalogchi", permissions=["catalog.manage"])
+        user = User.objects.create_user(username="kat1", password="Str0ng-pass!", tenant=tenant)
+        user.roles.add(role)
+
+        client = api(user)
+        first = client.post(URL, _payload(refs, prices=[]), format="json")
+        assert first.status_code == 201, first.json()
+        response = client.post(
+            URL,
+            _payload(refs, name="Boshqa", barcodes=[], units=[], prices=[],
+                     opening_qty="5", opening_cost="1000"),
+            format="json",
+        )
+        assert response.status_code == 400
+        assert "opening_qty" in str(response.json())

@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileSpreadsheet, Package, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { t } from "@/i18n";
@@ -24,6 +24,9 @@ interface FormState {
   base_unit: number | null;
   price_currency: "UZS" | "USD";
   min_stock: string;
+  opening_qty: string;
+  opening_cost: string;
+  opening_warehouse: number | null;
   mxik_code: string;
   description: string;
   barcodes: string;
@@ -40,6 +43,9 @@ function toForm(p?: Product): FormState {
     base_unit: p?.base_unit ?? null,
     price_currency: (p?.price_currency as "UZS" | "USD") ?? "UZS",
     min_stock: p?.min_stock ?? "0",
+    opening_qty: "",
+    opening_cost: "",
+    opening_warehouse: null,
     mxik_code: p?.mxik_code ?? "",
     description: p?.description ?? "",
     barcodes: (p?.barcodes ?? []).join(", "),
@@ -48,14 +54,44 @@ function toForm(p?: Product): FormState {
   };
 }
 
+function Section({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="mt-5 first:mt-0">
+      <div className="mb-2 flex items-center justify-between gap-2 border-b border-border pb-1.5">
+        <h3 className="text-sm font-semibold">{title}</h3>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 function ProductForm({ product, onClose }: { product?: Product; onClose: () => void }) {
   const qc = useQueryClient();
   const { can } = useAuth();
   const units = useUnits();
   const categories = useCategories();
   const priceTypes = usePriceTypes();
+  const warehouses = useWarehouses();
   const [f, setF] = useState<FormState>(() => toForm(product));
   const set = (patch: Partial<FormState>) => setF({ ...f, ...patch });
+
+  const baseUnit = units.data?.find((u) => u.id === f.base_unit);
+  const baseUnitName = baseUnit?.name ?? t("birlik");
+  const baseUnitShort = baseUnit?.short ?? "";
+  const currencyName = f.price_currency === "USD" ? t("dollar") : t("so'm");
+  const priceExample = f.price_currency === "USD" ? "12" : "150 000";
+  const openingTotal = Number(f.opening_qty) * Number(f.opening_cost) || 0;
+  const needsCost = Number(f.opening_qty) > 0 && !f.opening_cost;
+  const canSave = Boolean(f.name.trim() && f.base_unit && !needsCost);
 
   const save = useMutation({
     mutationFn: () => {
@@ -70,6 +106,12 @@ function ProductForm({ product, onClose }: { product?: Product; onClose: () => v
           .filter(([, v]) => v !== "" && v !== undefined)
           .map(([k, v]) => ({ price_type: Number(k), amount: v }));
       }
+      // Boshlang'ich qoldiq faqat yangi mahsulotda: mavjudi kirim hujjati orqali o'zgaradi
+      if (!f.id && Number(f.opening_qty) > 0) {
+        body.opening_qty = f.opening_qty;
+        body.opening_cost = f.opening_cost;
+        if (f.opening_warehouse) body.opening_warehouse = f.opening_warehouse;
+      }
       return f.id
         ? api<Product>(`/catalog/products/${f.id}/`, { method: "PATCH", body })
         : api<Product>("/catalog/products/", { method: "POST", body });
@@ -78,6 +120,7 @@ function ProductForm({ product, onClose }: { product?: Product; onClose: () => v
       toast.success(t("Mahsulot saqlandi"));
       void qc.invalidateQueries({ queryKey: ["products"] });
       void qc.invalidateQueries({ queryKey: ["categories"] });
+      void qc.invalidateQueries({ queryKey: ["balances"] });
       onClose();
     },
     onError: toast.error,
@@ -92,65 +135,208 @@ function ProductForm({ product, onClose }: { product?: Product; onClose: () => v
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>{t("Bekor")}</Button>
-          <Button loading={save.isPending} disabled={!f.name.trim() || !f.base_unit} onClick={() => save.mutate()}>{t("Saqlash")}</Button>
+          <Button loading={save.isPending} disabled={!canSave} onClick={() => save.mutate()}>{t("Saqlash")}</Button>
         </>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="sm:col-span-2"><Input label={t("Nomi")} value={f.name} onChange={(e) => set({ name: e.target.value })} autoFocus /></div>
-        <Input label={t("Artikul (bo'sh — avtomatik)")} value={f.sku} onChange={(e) => set({ sku: e.target.value })} />
-        <Select label={t("Kategoriya")} value={f.category ?? ""} onChange={(e) => set({ category: e.target.value ? Number(e.target.value) : null })}>
-          <option value="">—</option>
-          {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </Select>
-        <Select label={t("Asosiy birlik")} value={f.base_unit ?? ""} onChange={(e) => set({ base_unit: Number(e.target.value) })}>
-          <option value="" disabled>{t("Tanlang")}</option>
-          {units.data?.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.short})</option>)}
-        </Select>
-        <Select label={t("Narx valyutasi")} value={f.price_currency} onChange={(e) => set({ price_currency: e.target.value as "UZS" | "USD" })}>
-          <option value="UZS">{t("So'm")}</option>
-          <option value="USD">{t("Dollar")}</option>
-        </Select>
-        <Input label={t("Minimal qoldiq")} type="number" min={0} value={f.min_stock} onChange={(e) => set({ min_stock: e.target.value })} />
-        <Input label={t("MXIK (IKPU) kodi")} value={f.mxik_code} onChange={(e) => set({ mxik_code: e.target.value })} />
-        <div className="sm:col-span-2"><Input label={t("Shtrix-kodlar (vergul bilan)")} value={f.barcodes} onChange={(e) => set({ barcodes: e.target.value })} /></div>
-      </div>
-
-      {can("price.edit") && (
-        <div className="mt-5">
-          <h3 className="mb-2 text-sm font-semibold">Narxlar ({f.price_currency === "USD" ? "dollar" : "so'm"}, 1 asosiy birlik)</h3>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {priceTypes.data?.map((pt) => (
-              <Input key={pt.id} label={pt.name} type="number" min={0} step="any" value={f.prices[pt.id] ?? ""}
-                onChange={(e) => set({ prices: { ...f.prices, [pt.id]: e.target.value } })} />
-            ))}
+      <Section title={t("Asosiy ma'lumot")}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Input
+              label={t("Nomi")}
+              placeholder={t("Masalan: Sement M400 50 kg")}
+              hint={t("Kassada shu nom bo'yicha qidiriladi — markasi va o'lchamini ham yozing")}
+              value={f.name}
+              onChange={(e) => set({ name: e.target.value })}
+              autoFocus
+            />
           </div>
+          <Select
+            label={t("Asosiy birlik")}
+            hint={t("Nimada sotiladi: dona, kg, metr…")}
+            value={f.base_unit ?? ""}
+            onChange={(e) => set({ base_unit: Number(e.target.value) })}
+          >
+            <option value="" disabled>{t("Tanlang")}</option>
+            {units.data?.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.short})</option>)}
+          </Select>
+          <Select
+            label={t("Kategoriya")}
+            hint={t("Hisobotlarda guruhlash uchun — ixtiyoriy")}
+            value={f.category ?? ""}
+            onChange={(e) => set({ category: e.target.value ? Number(e.target.value) : null })}
+          >
+            <option value="">{t("Kategoriyasiz")}</option>
+            {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </Select>
+          <Input
+            label={t("Artikul")}
+            placeholder={t("Bo'sh qoldiring — tizim o'zi beradi")}
+            hint={t("Mahsulotning ichki raqami")}
+            value={f.sku}
+            onChange={(e) => set({ sku: e.target.value })}
+          />
+          <Input
+            label={t("Shtrix-kodlar")}
+            placeholder={t("Masalan: 4780012345678, 4780012345685")}
+            hint={t("Skanerdan o'qiting yoki qo'lda yozing. Bir nechtasi vergul bilan.")}
+            value={f.barcodes}
+            onChange={(e) => set({ barcodes: e.target.value })}
+          />
         </div>
-      )}
+      </Section>
 
-      <div className="mt-5">
-        <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">{t("Qo'shimcha birliklar")}</h3>
-          <Button variant="ghost" size="sm" onClick={() => set({ units: [...f.units, { unit: 0, factor: "", barcode: "" }] })}>
-            <Plus className="h-4 w-4" /> {t("Birlik")}
-          </Button>
+      <Section title={t("Narx va qoldiq")}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Select
+            label={t("Narx valyutasi")}
+            hint={t("Dollarni tanlasangiz, kassada kunlik kursda so'mga aylanadi")}
+            value={f.price_currency}
+            onChange={(e) => set({ price_currency: e.target.value as "UZS" | "USD" })}
+          >
+            <option value="UZS">{t("So'm")}</option>
+            <option value="USD">{t("Dollar")}</option>
+          </Select>
+          <Input
+            label={t("Minimal qoldiq")}
+            placeholder={t("Masalan: 10 — 0 bo'lsa ogohlantirmaydi")}
+            hint={t("Qoldiq shundan tushsa, ogohlantirish keladi")}
+            type="number"
+            min={0}
+            step="any"
+            value={f.min_stock}
+            onChange={(e) => set({ min_stock: e.target.value })}
+          />
         </div>
-        {f.units.length === 0 && <p className="text-xs text-muted">Masalan: 1 pachka = 10 dona, 1 rulon = 100 m</p>}
+        {can("price.edit") && (
+          <div className="mt-3">
+            <p className="mb-2 text-xs text-muted">
+              {t("Sotuv narxlari — 1 {unit} uchun, {cur}da", { unit: baseUnitName, cur: currencyName })}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {priceTypes.data?.map((pt) => (
+                <Input
+                  key={pt.id}
+                  label={pt.name}
+                  placeholder={t("Masalan: {n}", { n: priceExample })}
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={f.prices[pt.id] ?? ""}
+                  onChange={(e) => set({ prices: { ...f.prices, [pt.id]: e.target.value } })}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        {!f.id && can("inventory.manage") && (
+          <div className="mt-3 rounded-xl border border-border bg-surface-2 p-3">
+            <p className="text-sm font-medium">{t("Hozirgi qoldiq (ixtiyoriy)")}</p>
+            <p className="mb-3 mt-1 text-xs text-muted">
+              {t("Omborda shu tovardan bor bo'lsa, shu yerda kiriting — tizim o'zi kirim hujjatini yaratadi. Keyin qoldiq faqat Kirim orqali o'zgaradi.")}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Input
+                label={t("Nechta bor")}
+                placeholder={t("Masalan: 120")}
+                hint={baseUnitShort ? t("{unit} hisobida", { unit: baseUnitName }) : undefined}
+                type="number"
+                min={0}
+                step="any"
+                value={f.opening_qty}
+                onChange={(e) => set({ opening_qty: e.target.value })}
+              />
+              <Input
+                label={t("Tannarx (1 birlik uchun)")}
+                placeholder={t("Masalan: 42 000")}
+                hint={t("Siz qanchaga olgansiz — foyda shundan hisoblanadi, so'mda")}
+                type="number"
+                min={0}
+                step="any"
+                value={f.opening_cost}
+                onChange={(e) => set({ opening_cost: e.target.value })}
+                error={needsCost ? t("Tannarxni kiriting") : undefined}
+              />
+              {(warehouses.data?.length ?? 0) > 1 ? (
+                <Select
+                  label={t("Qaysi omborda")}
+                  value={f.opening_warehouse ?? ""}
+                  onChange={(e) => set({ opening_warehouse: e.target.value ? Number(e.target.value) : null })}
+                >
+                  <option value="">{t("Asosiy")}</option>
+                  {warehouses.data!.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+                </Select>
+              ) : (
+                openingTotal > 0 && (
+                  <p className="self-end pb-2 text-xs text-muted">
+                    {t("Jami: {sum}", { sum: formatMoney(openingTotal) })}
+                  </p>
+                )
+              )}
+            </div>
+          </div>
+        )}
+      </Section>
+
+      <Section
+        title={t("Qo'shimcha birliklar")}
+        action={
+          <Button variant="ghost" size="sm" onClick={() => set({ units: [...f.units, { unit: 0, factor: "", barcode: "" }] })}>
+            <Plus className="h-4 w-4" /> {t("Birlik qo'shish")}
+          </Button>
+        }
+      >
+        <p className="mb-2 text-xs text-muted">
+          {t("Tovar yirik o'ramda ham sotilsa shu yerga yozing. Masalan: 1 pachka = 10 dona, 1 rulon = 100 m.")}
+        </p>
         <div className="space-y-2">
           {f.units.map((u, i) => (
-            <div key={i} className="grid grid-cols-[1fr_110px_1fr_auto] items-end gap-2">
+            <div key={i} className="grid grid-cols-[1fr_130px_1fr_auto] items-end gap-2">
               <Select aria-label={t("Birlik")} value={u.unit || ""} onChange={(e) => set({ units: f.units.map((x, j) => (j === i ? { ...x, unit: Number(e.target.value) } : x)) })}>
-                <option value="" disabled>{t("Birlik")}</option>
+                <option value="" disabled>{t("O'ram nomi")}</option>
                 {units.data?.filter((x) => x.id !== f.base_unit).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
               </Select>
-              <Input aria-label={t("Koeffitsient")} placeholder={t("= nechta")} type="number" value={u.factor} onChange={(e) => set({ units: f.units.map((x, j) => (j === i ? { ...x, factor: e.target.value } : x)) })} />
-              <Input aria-label={t("Shtrix-kod")} placeholder={t("Shtrix-kod")} value={u.barcode} onChange={(e) => set({ units: f.units.map((x, j) => (j === i ? { ...x, barcode: e.target.value } : x)) })} />
+              <Input
+                aria-label={t("Koeffitsient")}
+                placeholder={baseUnitShort ? t("= nechta {u}", { u: baseUnitShort }) : t("= nechta")}
+                type="number"
+                min={0}
+                step="any"
+                value={u.factor}
+                onChange={(e) => set({ units: f.units.map((x, j) => (j === i ? { ...x, factor: e.target.value } : x)) })}
+              />
+              <Input
+                aria-label={t("Shtrix-kod")}
+                placeholder={t("O'ram shtrix-kodi (ixtiyoriy)")}
+                value={u.barcode}
+                onChange={(e) => set({ units: f.units.map((x, j) => (j === i ? { ...x, barcode: e.target.value } : x)) })}
+              />
               <Button variant="ghost" size="icon" onClick={() => set({ units: f.units.filter((_, j) => j !== i) })} aria-label={t("O'chirish")}><Trash2 className="h-4 w-4" /></Button>
             </div>
           ))}
         </div>
-      </div>
-      <div className="mt-5"><Textarea label={t("Tavsif")} value={f.description} onChange={(e) => set({ description: e.target.value })} /></div>
+      </Section>
+
+      <Section title={t("Qo'shimcha")}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input
+            label={t("MXIK (IKPU) kodi")}
+            placeholder={t("Masalan: 01304001001000000")}
+            hint={t("Soliq cheki uchun — soliq.uz dan olinadi, ixtiyoriy")}
+            value={f.mxik_code}
+            onChange={(e) => set({ mxik_code: e.target.value })}
+          />
+        </div>
+        <div className="mt-3">
+          <Textarea
+            label={t("Tavsif")}
+            placeholder={t("Masalan: Rangi oq, ishlab chiqaruvchi Qizilqum")}
+            hint={t("Faqat ichki eslatma — chekda chiqmaydi")}
+            value={f.description}
+            onChange={(e) => set({ description: e.target.value })}
+          />
+        </div>
+      </Section>
     </Modal>
   );
 }

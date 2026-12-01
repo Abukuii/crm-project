@@ -1,19 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  AlertTriangle,
-  ArrowDownRight,
-  ArrowUpRight,
-  DollarSign,
-  Download,
-  FileSpreadsheet,
-  HandCoins,
-  Pencil,
-  Receipt,
-  ShoppingCart,
-  StickyNote,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, DollarSign, Download, FileSpreadsheet, HandCoins, Pencil, Receipt, ShoppingCart, StickyNote, TrendingUp, Undo2, Wallet } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -266,6 +252,11 @@ export function DashboardPage() {
         </div>
         <div className="flex gap-2">
           {canReports && <StatsExportButton />}
+          {can("sales.refund") && (
+            <Link to="/sales?refund=1">
+              <Button variant="secondary"><Undo2 className="h-4 w-4" /> {t("Tovar qaytarish")}</Button>
+            </Link>
+          )}
           {can("sales.create") && (
             <Link to="/pos"><Button><ShoppingCart className="h-4 w-4" /> {t("Kassani ochish")}</Button></Link>
           )}
@@ -397,6 +388,7 @@ export function DashboardPage() {
             <div className="mt-3 flex flex-wrap gap-2">
               {can("sales.create") && <Link to="/pos"><Button>{t("Kassa")}</Button></Link>}
               {can("sales.create") && <Link to="/sales"><Button variant="secondary">{t("Mening savdolarim")}</Button></Link>}
+              {can("sales.refund") && <Link to="/sales?refund=1"><Button variant="secondary">{t("Tovar qaytarish")}</Button></Link>}
               {can("customers.view") && <Link to="/customers"><Button variant="secondary">{t("Mijozlar")}</Button></Link>}
               {can("inventory.view") && <Link to="/stock"><Button variant="secondary">{t("Qoldiqlar")}</Button></Link>}
             </div>
