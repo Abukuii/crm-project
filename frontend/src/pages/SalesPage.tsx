@@ -161,6 +161,9 @@ export function SalesPage() {
   });
 
   const set = (patch: Partial<typeof filters>) => (setFilters({ ...filters, ...patch }), setPage(1));
+  const canRefund = can("sales.refund");
+  // Dashboard'dagi "Tovar qaytarish" shu sahifaga ?refund=1 bilan olib keladi
+  const refundMode = canRefund && new URLSearchParams(window.location.search).get("refund") === "1";
 
   return (
     <div className="mx-auto max-w-7xl space-y-4">
@@ -177,6 +180,18 @@ export function SalesPage() {
         }
       />
 
+      {refundMode && (
+        <Card className="flex items-start gap-3 border-brand/40 bg-brand-soft/40 p-4">
+          <Undo2 className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+          <div className="text-sm">
+            <p className="font-medium">{t("Tovarni qaytarish")}</p>
+            <p className="text-muted">
+              {t("Mijoz qaysi savdodan tovar qaytarayotgan bo'lsa, o'sha qatordagi «Qaytarish» tugmasini bosing. Savdoni № yoki mijoz ismi bo'yicha qidirsangiz bo'ladi.")}
+            </p>
+          </div>
+        </Card>
+      )}
+
       <Card className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
         <Input label={t("Dan")} type="date" value={filters.date_from} onChange={(e) => set({ date_from: e.target.value })} />
         <Input label={t("Gacha")} type="date" value={filters.date_to} onChange={(e) => set({ date_to: e.target.value })} />
@@ -189,7 +204,7 @@ export function SalesPage() {
           <option value="posted">{t("O'tkazilgan")}</option>
           <option value="cancelled">{t("Bekor qilingan")}</option>
         </Select>
-        <Input label={t("Qidiruv")} placeholder={t("№ yoki mijoz")} icon={<Search className="h-4 w-4" />} value={filters.search} onChange={(e) => set({ search: e.target.value })} />
+        <Input label={t("Qidiruv")} placeholder={t("Masalan: 1042 yoki Akmal")} icon={<Search className="h-4 w-4" />} value={filters.search} onChange={(e) => set({ search: e.target.value })} />
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -221,7 +236,7 @@ export function SalesPage() {
           <EmptyState icon={<ReceiptIcon className="h-6 w-6" />} title={t("Bu davrda savdo yo'q")} />
         ) : (
           <>
-            <Table head={<tr><Th>№</Th><Th>{t("Vaqt")}</Th><Th>{t("Mijoz")}</Th><Th>{t("Kassir")}</Th><Th>{t("To'lov")}</Th><Th right>{t("Summa")}</Th></tr>}>
+            <Table head={<tr><Th>№</Th><Th>{t("Vaqt")}</Th><Th>{t("Mijoz")}</Th><Th>{t("Kassir")}</Th><Th>{t("To'lov")}</Th><Th right>{t("Summa")}</Th><Th /></tr>}>
               {list.data.results.map((s) => (
                 <tr key={s.id} className="cursor-pointer hover:bg-surface-2/60" onClick={() => setSelected(s)}>
                   <Td className="font-medium num">#{s.number}{s.status === "cancelled" && <Badge tone="danger"> {t("bekor")}</Badge>}</Td>
@@ -234,6 +249,20 @@ export function SalesPage() {
                     </div>
                   </Td>
                   <Td right className={s.status === "cancelled" ? "line-through text-muted" : "font-semibold"}>{formatMoney(s.total)}</Td>
+                  <Td>
+                    {canRefund && s.status === "posted" && (
+                      <div className="flex justify-end">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          title={t("Tovarni qaytarib olish")}
+                          onClick={(e) => (e.stopPropagation(), setSelected(s), setReturning(true))}
+                        >
+                          <Undo2 className="h-4 w-4" /> {t("Qaytarish")}
+                        </Button>
+                      </div>
+                    )}
+                  </Td>
                 </tr>
               ))}
             </Table>

@@ -5580,6 +5580,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PriceRequest'
+        opening_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          writeOnly: true
+        opening_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          writeOnly: true
+        opening_warehouse:
+          type: integer
+          writeOnly: true
+          nullable: true
     PatchedPurchaseRequest:
       type: object
       properties:
@@ -6072,6 +6086,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PriceRequest'
+        opening_qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          writeOnly: true
+        opening_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          writeOnly: true
+        opening_warehouse:
+          type: integer
+          writeOnly: true
+          nullable: true
       required:
       - base_unit
       - name
