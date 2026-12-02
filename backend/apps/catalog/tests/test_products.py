@@ -282,8 +282,15 @@ class TestOpeningStock:
         assert first.status_code == 201, first.json()
         response = client.post(
             URL,
-            _payload(refs, name="Boshqa", barcodes=[], units=[], prices=[],
-                     opening_qty="5", opening_cost="1000"),
+            _payload(
+                refs,
+                name="Boshqa",
+                barcodes=[],
+                units=[],
+                prices=[],
+                opening_qty="5",
+                opening_cost="1000",
+            ),
             format="json",
         )
         assert response.status_code == 400
