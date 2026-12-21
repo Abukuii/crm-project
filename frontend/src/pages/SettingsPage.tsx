@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { t } from "@/i18n";
 import type { Me, Tenant } from "@/api/types";
+import { EmailCard, SubscriptionCard } from "@/components/AccountCards";
 import { PushCard } from "@/components/PushCard";
 import { Button, Card, Input, PageHeader, Select } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -134,6 +135,8 @@ export function ProfilePage() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <PageHeader title={t("Profil")} subtitle={`${user?.username} · ${user?.roles.map((r) => t(r.name)).join(", ")}`} />
+      {user?.permissions.includes("settings.manage") && <SubscriptionCard />}
+      <EmailCard />
       <PushCard />
       <Card className="space-y-3 p-5">
         <div className="grid gap-3 sm:grid-cols-2">

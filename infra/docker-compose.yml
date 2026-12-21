@@ -100,6 +100,7 @@ services:
     logging: *logging
     environment:
       APP_DOMAIN: ${APP_DOMAIN}
+      DJANGO_ADMIN_PATH: ${DJANGO_ADMIN_PATH:-django-admin}
       ACME_EMAIL: ${ACME_EMAIL}
     ports:
       - "80:80"

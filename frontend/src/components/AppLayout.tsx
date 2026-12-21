@@ -13,6 +13,7 @@ import {
   Package,
   Receipt,
   Settings,
+  Sparkles,
   ShoppingCart,
   StickyNote,
   Sun,
@@ -29,6 +30,7 @@ import { t } from "@/i18n";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { InstallButton } from "@/components/Pwa";
 import { ContactInfo } from "@/components/ContactInfo";
+import { SubscriptionBanner } from "@/components/SubscriptionBanner";
 import { Toaster } from "@/components/overlay";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -48,6 +50,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     group: "Savdo",
     items: [
       { to: "/", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/insights", label: "AI tahlil", icon: Sparkles, perm: "reports.view" },
       { to: "/pos", label: "Kassa", icon: ShoppingCart, perm: "sales.create" },
       { to: "/sales", label: "Savdo tarixi", icon: Receipt, perm: "sales.create" },
       { to: "/shifts", label: "Smenalar", icon: Clock, perm: "sales.create" },
@@ -188,6 +191,7 @@ export function AppLayout() {
             <LogOut className="h-4 w-4" />
           </Button>
         </header>
+        <SubscriptionBanner />
         <main className="flex-1 p-4 md:p-6">
           <Outlet />
         </main>

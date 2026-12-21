@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.reports",
     "apps.dataio",
+    "apps.saas",
 ]
 
 MIDDLEWARE = [
@@ -131,6 +132,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "login": env("THROTTLE_LOGIN", default="5/min"),
         "pin": env("THROTTLE_PIN", default="10/min"),
+        "signup": env("THROTTLE_SIGNUP", default="20/hour"),
+        "code": env("THROTTLE_CODE", default="10/min"),
     },
     "COERCE_DECIMAL_TO_STRING": True,
 }
@@ -181,6 +184,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.currency.tasks.fetch_cbu_rates_task",
         "schedule": crontab(hour="9,12,18", minute=5),
     },
+    "saas-subscription-reminders": {
+        "task": "apps.saas.tasks.send_subscription_reminders",
+        "schedule": crontab(hour=10, minute=0),
+    },
 }
 
 CACHES = {
@@ -194,6 +201,37 @@ CACHES = {
 CBU_RATES_URL = env("CBU_RATES_URL", default="https://cbu.uz/uz/arkhiv-kursov-valyut/json/")
 CBU_CURRENCIES = env.list("CBU_CURRENCIES", default=["USD", "EUR", "RUB"])
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
+# Ro'yxatdan o'tish boti: @ belgisisiz nomi va webhook maxfiy kaliti
+TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME", default="")
+TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET", default="")
+APP_DOMAIN = env("APP_DOMAIN", default="savdolarim.uz")
+# Django admin manzili (savdolarim.uz/admin — platforma egasi paneli, SPA)
+DJANGO_ADMIN_PATH = env("DJANGO_ADMIN_PATH", default="django-admin").strip("/")
+
+# ── Ommaviy platforma (SaaS) ────────────────────────────────────────────────
+SAAS_TRIAL_DAYS = env.int("SAAS_TRIAL_DAYS", default=30)
+SAAS_MONTHLY_PRICE = env.int("SAAS_MONTHLY_PRICE", default=300000)
+# Yangi akkaunt ochilganda xabar boradigan chat (platforma egasining Telegram ID'si)
+SAAS_ADMIN_TELEGRAM_CHAT_ID = env("SAAS_ADMIN_TELEGRAM_CHAT_ID", default="")
+SAAS_CONTACT_NAME = env("SAAS_CONTACT_NAME", default="Nematov Otabek")
+SAAS_CONTACT_TELEGRAM = env("SAAS_CONTACT_TELEGRAM", default="@jasurovich_O")
+SAAS_CONTACT_PHONE = env("SAAS_CONTACT_PHONE", default="+998 99 031 30 60")
+SAAS_CONTACT_EMAIL = env("SAAS_CONTACT_EMAIL", default="")
+
+# AI tahlil (OpenAI-mos API; standart — Groq). Kalit bo'sh bo'lsa AI o'chiq.
+AI_API_KEY = env("AI_API_KEY", default="")
+AI_BASE_URL = env("AI_BASE_URL", default="https://api.groq.com/openai/v1")
+AI_MODEL = env("AI_MODEL", default="llama-3.3-70b-versatile")
+AI_DAILY_LIMIT = env.int("AI_DAILY_LIMIT", default=5)
+
+# Email (tasdiqlash kodlari). EMAIL_HOST bo'sh bo'lsa email ulash o'chiq.
+# Gmail uchun: EMAIL_HOST=smtp.gmail.com, EMAIL_PORT=587, EMAIL_USE_TLS=True, ilova paroli.
+EMAIL_HOST = env("EMAIL_HOST", default="")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Savdolarim <noreply@savdolarim.uz>")
 # Push bildirishnomalari (VAPID). Bo'sh bo'lsa — push o'chiq.
 # Kalit yaratish: python manage.py generate_vapid_keys --env
 VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", default="")

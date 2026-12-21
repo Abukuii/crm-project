@@ -18,5 +18,12 @@ STORAGES = {
 }
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,  # noqa: F405
-    "DEFAULT_THROTTLE_RATES": {"login": "1000/min", "pin": "1000/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "1000/min",
+        "pin": "1000/min",
+        "signup": "1000/min",
+        "code": "1000/min",
+    },
 }
+
+EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
