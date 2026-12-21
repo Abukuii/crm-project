@@ -8,6 +8,8 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { AppLayout } from "@/components/AppLayout";
 import { PwaPrompts } from "@/components/Pwa";
 import { ApiError } from "@/lib/api";
+import { AdminApp } from "@/pages/admin/AdminApp";
+import { AiInsightsPage } from "@/pages/AiInsightsPage";
 import { CustomersPage } from "@/pages/CustomersPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ExpensesPage } from "@/pages/ExpensesPage";
@@ -16,7 +18,9 @@ import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { PosPage } from "@/pages/PosPage";
 import { ProductsPage } from "@/pages/ProductsPage";
 import { PurchasesPage } from "@/pages/PurchasesPage";
+import { RegisterPage } from "@/pages/RegisterPage";
 import { RemindersPage } from "@/pages/RemindersPage";
+import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { SalesPage } from "@/pages/SalesPage";
 import { ProfilePage, SettingsPage } from "@/pages/SettingsPage";
 import { ShiftsPage } from "@/pages/ShiftsPage";
@@ -71,6 +75,9 @@ function App() {
       <Routes key={lang}>
       <Route path="/welcome" element={status === "loading" ? <Spinner /> : <LandingPage />} />
       <Route path="/login" element={<Navigate to="/welcome" replace />} />
+      <Route path="/register" element={status === "loading" ? <Spinner /> : <RegisterPage />} />
+      <Route path="/reset" element={<ResetPasswordPage />} />
+      <Route path="/admin/*" element={<AdminApp />} />
       <Route
         element={
           <RequireAuth>
@@ -89,6 +96,7 @@ function App() {
         <Route path="suppliers" element={<Perm perm="inventory.view"><SuppliersPage /></Perm>} />
         <Route path="expenses" element={<Perm perm="expenses.manage"><ExpensesPage /></Perm>} />
         <Route path="reminders" element={<Perm perm="reminders.manage"><RemindersPage /></Perm>} />
+        <Route path="insights" element={<Perm perm="reports.view"><AiInsightsPage /></Perm>} />
         <Route path="users" element={<Perm perm="users.manage"><UsersPage /></Perm>} />
         <Route path="settings" element={<Perm perm="settings.manage"><SettingsPage /></Perm>} />
         <Route path="profile" element={<ProfilePage />} />

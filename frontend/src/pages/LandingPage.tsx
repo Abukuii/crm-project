@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Check,
   BarChart3,
   Bell,
   Boxes,
@@ -10,6 +11,7 @@ import {
   ScanBarcode,
   ShieldCheck,
   ShoppingCart,
+  Sparkles,
   Sun,
   TrendingUp,
   User,
@@ -18,7 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 
 import { t, weekdayShort } from "@/i18n";
 import { LangSwitcher } from "@/components/LangSwitcher";
@@ -234,8 +236,9 @@ function LoginCard() {
       </div>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <Input
-          label={t("Login")}
+          label={t("Telefon yoki login")}
           name="username"
+          placeholder="+998 90 123 45 67"
           autoComplete="username"
           required
           icon={<User className="h-4 w-4" />}
@@ -260,6 +263,10 @@ function LoginCard() {
         <Button type="submit" className="h-11 w-full text-base" loading={loading} disabled={!username || !password}>
           {t("Kirish")} <ArrowRight className="h-4 w-4" />
         </Button>
+        <div className="flex items-center justify-between text-sm">
+          <Link to="/reset" className="text-muted hover:text-brand hover:underline">{t("Parolni unutdim")}</Link>
+          <Link to="/register" className="font-medium text-brand hover:underline">{t("Ro'yxatdan o'tish")}</Link>
+        </div>
       </form>
       <div className="mt-6 flex items-center gap-2 text-xs text-muted">
         <ShieldCheck className="h-4 w-4 text-success" />
@@ -278,7 +285,64 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: BarChart3, title: "Haqiqiy foyda", text: "Aylanma emas — tannarx va xarajatlar ayrilgan sof foyda." },
   { icon: FileSpreadsheet, title: "Excel import", text: "Minglab mahsulotni bir faylda yuklang, xatolar oldindan ko'rsatiladi." },
   { icon: Bell, title: "Telegram xabarlar", text: "Har bir savdo va kunlik hisobot to'g'ridan-to'g'ri telefoningizga." },
+  { icon: Sparkles, title: "AI tahlil", text: "Sun'iy intellekt savdo, ombor va qarzlaringizni tahlil qilib, aniq maslahat beradi." },
+  { icon: ScanBarcode, title: "Shtrix-kod va QR", text: "Skaner qilingan tovar darhol savatga tushadi — navbat kutmaydi." },
+  { icon: TrendingUp, title: "Telefonda ham", text: "Ilova sifatida o'rnating: kompyuter, planshet va telefonda ishlaydi." },
 ];
+
+const INCLUDED = [
+  "Cheksiz mahsulot va savdolar",
+  "Kassa, ombor, nasiya, xarajatlar",
+  "Xodimlar, rollar va filiallar",
+  "AI tahlil va Telegram xabarlar",
+  "3 til: o'zbek, rus, ingliz",
+  "Ma'lumotlar har kuni zaxiralanadi",
+];
+
+function Pricing() {
+  return (
+    <section id="price" className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <Reveal>
+        <h2 className="text-center text-3xl font-bold tracking-tight">{t("Oddiy va tushunarli narx")}</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-muted">{t("Bitta tarif — hamma imkoniyatlar. Birinchi oy bepul, karta kiritish shart emas.")}</p>
+      </Reveal>
+      <div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-[1.1fr_1fr]">
+        <Reveal>
+          <div className="relative h-full rounded-3xl border-2 border-brand bg-surface p-7 shadow-xl shadow-orange-500/10">
+            <span className="absolute -top-3 left-7 rounded-full bg-brand px-3 py-0.5 text-xs font-semibold text-on-brand">{t("30 kun bepul")}</span>
+            <p className="text-sm font-medium text-muted">{t("Oylik obuna")}</p>
+            <p className="mt-2 flex items-baseline gap-2"><span className="text-4xl font-bold tracking-tight">300 000</span><span className="text-muted">{t("so'm / oy")}</span></p>
+            <ul className="mt-6 space-y-2.5 text-sm">
+              {INCLUDED.map((x) => (
+                <li key={x} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-success" /> {t(x)}</li>
+              ))}
+            </ul>
+            <Link to="/register" className="mt-7 flex h-11 items-center justify-center gap-2 rounded-xl bg-brand text-base font-semibold text-on-brand transition hover:bg-brand-hover">
+              {t("Bepul boshlash")} <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </Reveal>
+        <Reveal delay={120}>
+          <div className="h-full rounded-3xl border border-border bg-surface/70 p-7 backdrop-blur">
+            <p className="font-semibold">{t("3 daqiqada boshlang")}</p>
+            <ol className="mt-5 space-y-5">
+              {[
+                ["Ism va do'kon nomini yozing", "Hech qanday hujjat kerak emas"],
+                ["Telegram orqali tasdiqlang", "Bot telefon raqamingizni tasdiqlab, kod yuboradi"],
+                ["Parol o'rnating va ishlang", "Mahsulotlarni Excel'dan bir zumda yuklang"],
+              ].map(([title, text], i) => (
+                <li key={title} className="flex gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand">{i + 1}</span>
+                  <span><span className="block font-medium">{t(title!)}</span><span className="text-sm text-muted">{t(text!)}</span></span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
 
 export function LandingPage() {
   const status = useAuth((s) => s.status);
@@ -319,9 +383,15 @@ export function LandingPage() {
           <button onClick={cycle} className="rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-fg" aria-label={t("Mavzuni almashtirish")}>
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
+          <a href="#price" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg md:inline-flex">
+            {t("Narx")}
+          </a>
           <a href="#login" className="rounded-lg px-3 py-2 text-sm font-medium text-brand hover:bg-brand-soft lg:hidden">
             {t("Kirish")}
           </a>
+          <Link to="/register" className="hidden rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-on-brand shadow-sm hover:bg-brand-hover sm:inline-flex">
+            {t("Bepul boshlash")}
+          </Link>
         </div>
       </header>
 
@@ -337,6 +407,13 @@ export function LandingPage() {
           <p className="anim-slide-up mt-5 max-w-xl text-base text-muted sm:text-lg" style={{ animationDelay: "160ms" }}>
             {t("Sotuv, ombor, nasiya, xarajat va hisobotlar bitta tizimda. Real vaqtdagi raqamlar, haqiqiy foyda va har bir savdo haqida Telegram xabari.")}
           </p>
+
+          <div className="anim-slide-up mt-7 flex flex-wrap items-center gap-3" style={{ animationDelay: "200ms" }}>
+            <Link to="/register" className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 text-base font-semibold text-on-brand shadow-lg shadow-orange-500/25 transition hover:-translate-y-0.5 hover:bg-brand-hover">
+              {t("30 kun bepul sinab ko'ring")} <ArrowRight className="h-4 w-4" />
+            </Link>
+            <span className="text-sm text-muted">{t("Keyin oyiga {price} so'm", { price: "300 000" })}</span>
+          </div>
 
           <div className="anim-slide-up mt-8 grid max-w-lg grid-cols-3 gap-4" style={{ animationDelay: "240ms" }}>
             {[
@@ -360,6 +437,7 @@ export function LandingPage() {
 
         <aside className="lg:sticky lg:top-8 lg:self-start">
           <LoginCard />
+          <ContactInfo variant="card" className="anim-slide-up mt-4" />
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="anim-slide-up rounded-2xl border border-border bg-surface/70 p-4 backdrop-blur" style={{ animationDelay: "400ms" }}>
               <Wallet className="h-5 w-5 text-brand" />
@@ -399,6 +477,8 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+
+      <Pricing />
 
       <footer className="relative z-10 space-y-2 border-t border-border/60 px-4 py-6 text-center text-xs text-muted">
         <ContactInfo />

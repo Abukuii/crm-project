@@ -119,7 +119,8 @@ tannarx = sotish narxi (hisobotda ko'rsatiladi) — keyingi kirimlarda haqiqiy n
 | Qo'lda zaxira | `sudo /opt/savdo/infra/deploy/backup.sh manual` |
 | Zaxiradan tiklash | `sudo /opt/savdo/infra/deploy/restore.sh /var/backups/savdo/<fayl>.sql.gz` |
 | Yangi do'kon | `cd /opt/savdo/infra && sudo docker compose exec api python manage.py create_tenant --name "..." --owner ...` |
-| Django admin | `https://savdolarim.uz/admin/` (superuser: `docker compose exec api python manage.py createsuperuser`) |
+| Platforma paneli | `https://savdolarim.uz/admin` — akkauntlar, obuna, AI (superuser: `docker compose exec api python manage.py createsuperuser`) |
+| Django admin | `https://savdolarim.uz/django-admin/` (o'sha superuser) |
 
 Zaxiralar: `/var/backups/savdo/` — har kuni 03:00 va har yangilanishdan oldin, 14 kun saqlanadi.
 

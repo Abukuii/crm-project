@@ -3228,6 +3228,531 @@ paths:
               schema:
                 $ref: '#/components/schemas/Dashboard'
           description: ''
+  /api/v1/saas/admin/ai/:
+    get:
+      operationId: v1_saas_admin_ai_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiResult'
+          description: ''
+    post:
+      operationId: v1_saas_admin_ai_create
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiResult'
+          description: ''
+  /api/v1/saas/admin/auth/login/:
+    post:
+      operationId: v1_saas_admin_auth_login_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminLoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminLoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminLoginRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAuth'
+          description: ''
+  /api/v1/saas/admin/auth/logout/:
+    post:
+      operationId: v1_saas_admin_auth_logout_create
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '204':
+          description: Chiqildi
+  /api/v1/saas/admin/auth/refresh/:
+    post:
+      operationId: v1_saas_admin_auth_refresh_create
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAccess'
+          description: ''
+  /api/v1/saas/admin/me/:
+    get:
+      operationId: v1_saas_admin_me_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMe'
+          description: ''
+  /api/v1/saas/admin/overview/:
+    get:
+      operationId: v1_saas_admin_overview_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOverview'
+          description: ''
+  /api/v1/saas/admin/tenants/:
+    get:
+      operationId: v1_saas_admin_tenants_list
+      parameters:
+      - in: query
+        name: activity
+        schema:
+          type: string
+          enum:
+          - active
+          - inactive
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - blocked
+          - expired
+          - trial
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminTenant'
+          description: ''
+  /api/v1/saas/admin/tenants/{id}/:
+    get:
+      operationId: v1_saas_admin_tenants_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTenantDetail'
+          description: ''
+    patch:
+      operationId: v1_saas_admin_tenants_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTenantUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTenantUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTenantUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTenantDetail'
+          description: ''
+  /api/v1/saas/admin/tenants/{id}/extend/:
+    get:
+      operationId: v1_saas_admin_tenants_extend_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTenantDetail'
+          description: ''
+    post:
+      operationId: v1_saas_admin_tenants_extend_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExtendRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExtendRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExtendRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTenantDetail'
+          description: ''
+    patch:
+      operationId: v1_saas_admin_tenants_extend_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTenantUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTenantUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTenantUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTenantDetail'
+          description: ''
+  /api/v1/saas/ai/insights/:
+    get:
+      operationId: v1_saas_ai_insights_retrieve
+      description: GET — oxirgi tahlil (bo'lsa), POST — yangi tahlil (kuniga cheklangan).
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiResult'
+          description: ''
+    post:
+      operationId: v1_saas_ai_insights_create
+      description: GET — oxirgi tahlil (bo'lsa), POST — yangi tahlil (kuniga cheklangan).
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiResult'
+          description: ''
+  /api/v1/saas/contacts/:
+    get:
+      operationId: v1_saas_contacts_retrieve
+      description: Login sahifasi uchun platforma egasining kontaktlari.
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contacts'
+          description: ''
+  /api/v1/saas/email/start/:
+    post:
+      operationId: v1_saas_email_start_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailStartRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailStartRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailStartRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: OK
+  /api/v1/saas/email/verify/:
+    post:
+      operationId: v1_saas_email_verify_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailCodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MySubscription'
+          description: ''
+  /api/v1/saas/flow/{token}/:
+    get:
+      operationId: v1_saas_flow_retrieve
+      description: 'Sayt shu manzilni har 2-3 soniyada so''raydi: bot kod yubordimi?'
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlowStatus'
+          description: ''
+  /api/v1/saas/reset/complete/:
+    post:
+      operationId: v1_saas_reset_complete_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetCompleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetCompleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetCompleteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: OK
+  /api/v1/saas/reset/start/:
+    post:
+      operationId: v1_saas_reset_start_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetStartRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetStartRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetStartRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flow'
+          description: ''
+  /api/v1/saas/signup/complete/:
+    post:
+      operationId: v1_saas_signup_complete_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupCompleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignupCompleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignupCompleteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          description: ''
+  /api/v1/saas/signup/start/:
+    post:
+      operationId: v1_saas_signup_start_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupStartRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignupStartRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignupStartRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flow'
+          description: ''
+  /api/v1/saas/signup/verify/:
+    post:
+      operationId: v1_saas_signup_verify_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlowStatus'
+          description: ''
+  /api/v1/saas/subscription/:
+    get:
+      operationId: v1_saas_subscription_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MySubscription'
+          description: ''
   /api/v1/sales/customers/:
     get:
       operationId: v1_sales_customers_list
@@ -4293,6 +4818,241 @@ components:
           type: string
       required:
       - access
+    AdminAccess:
+      type: object
+      properties:
+        access:
+          type: string
+      required:
+      - access
+    AdminAuth:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/AdminMe'
+        access:
+          type: string
+      required:
+      - access
+      - user
+    AdminLoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    AdminMe:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+      required:
+      - id
+      - name
+      - username
+    AdminOverview:
+      type: object
+      properties:
+        total:
+          type: integer
+        by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        mrr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        paid_this_month:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        active_7d:
+          type: integer
+        inactive_14d:
+          type: integer
+        signups_30d:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        expiring_7d:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - active_7d
+      - by_status
+      - expiring_7d
+      - inactive_14d
+      - mrr
+      - paid_this_month
+      - signups_30d
+      - total
+    AdminTenant:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        owner_name:
+          type: string
+          readOnly: true
+        owner_login:
+          type: string
+          readOnly: true
+        owner_email:
+          type: string
+          readOnly: true
+        owner_telegram:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        source:
+          type: string
+          readOnly: true
+        trial_ends_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        paid_until:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        days_left:
+          type: integer
+          readOnly: true
+        monthly_price:
+          type: string
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        last_sale_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_activity_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        inactive_days:
+          type: integer
+          nullable: true
+          readOnly: true
+        sales_30d:
+          type: integer
+          readOnly: true
+        revenue_30d:
+          type: string
+          readOnly: true
+        users_count:
+          type: integer
+        admin_note:
+          type: string
+          readOnly: true
+      required:
+      - admin_note
+      - created_at
+      - days_left
+      - ends_at
+      - id
+      - inactive_days
+      - is_active
+      - last_activity_at
+      - last_sale_at
+      - last_seen_at
+      - monthly_price
+      - name
+      - owner_email
+      - owner_login
+      - owner_name
+      - owner_telegram
+      - paid_until
+      - phone
+      - revenue_30d
+      - sales_30d
+      - source
+      - status
+      - status_label
+      - trial_ends_at
+      - users_count
+    AdminTenantDetail:
+      type: object
+      properties:
+        tenant:
+          $ref: '#/components/schemas/AdminTenant'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+      required:
+      - payments
+      - tenant
+    AiResult:
+      type: object
+      properties:
+        summary:
+          type: string
+        good:
+          type: array
+          items:
+            type: string
+        problems:
+          type: array
+          items:
+            type: string
+        actions:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+        cached:
+          type: boolean
+      required:
+      - actions
+      - cached
+      - created_at
+      - good
+      - problems
+      - summary
     AuthResponse:
       type: object
       properties:
@@ -4460,6 +5220,35 @@ components:
           minimum: 0
       required:
       - name
+    CodeRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          maxLength: 6
+      required:
+      - code
+      - token
+    Contacts:
+      type: object
+      properties:
+        name:
+          type: string
+        telegram:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+      required:
+      - email
+      - name
+      - phone
+      - telegram
     CurrencyEnum:
       enum:
       - UZS
@@ -4730,6 +5519,24 @@ components:
         * `cash` - Naqd
         * `card` - Plastik karta
         * `transfer` - O'tkazma
+    EmailCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 6
+      required:
+      - code
+    EmailStartRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
     ExchangeRate:
       type: object
       properties:
@@ -4870,6 +5677,67 @@ components:
       required:
       - count
       - total
+    ExtendMethodEnum:
+      enum:
+      - cash
+      - card
+      - transfer
+      - click
+      - payme
+      - other
+      type: string
+      description: |-
+        * `cash` - cash
+        * `card` - card
+        * `transfer` - transfer
+        * `click` - click
+        * `payme` - payme
+        * `other` - other
+    ExtendRequest:
+      type: object
+      properties:
+        months:
+          type: integer
+          maximum: 24
+          minimum: 1
+          default: 1
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+        method:
+          allOf:
+          - $ref: '#/components/schemas/ExtendMethodEnum'
+          default: cash
+        note:
+          type: string
+          default: ''
+          maxLength: 300
+    Flow:
+      type: object
+      properties:
+        token:
+          type: string
+        telegram_url:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - telegram_url
+      - token
+    FlowStatus:
+      type: object
+      properties:
+        stage:
+          type: string
+        phone:
+          type: string
+      required:
+      - phone
+      - stage
     Health:
       type: object
       properties:
@@ -5054,6 +5922,55 @@ components:
       - roles
       - tenant
       - username
+    MySubscription:
+      type: object
+      properties:
+        status:
+          type: string
+        status_label:
+          type: string
+        trial_ends_at:
+          type: string
+          format: date-time
+        paid_until:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+        days_left:
+          type: integer
+        read_only:
+          type: boolean
+        monthly_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        email:
+          type: string
+        email_verified:
+          type: boolean
+        telegram_linked:
+          type: boolean
+        ai_enabled:
+          type: boolean
+        contacts:
+          $ref: '#/components/schemas/Contacts'
+      required:
+      - ai_enabled
+      - contacts
+      - days_left
+      - email
+      - email_verified
+      - ends_at
+      - monthly_price
+      - paid_until
+      - read_only
+      - status
+      - status_label
+      - telegram_linked
+      - trial_ends_at
     PaginatedBranchList:
       type: object
       required:
@@ -5399,6 +6316,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/User'
+    PatchedAdminTenantUpdateRequest:
+      type: object
+      properties:
+        is_active:
+          type: boolean
+        admin_note:
+          type: string
+        monthly_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        trial_ends_at:
+          type: string
+          format: date-time
     PatchedBranchRequest:
       type: object
       properties:
@@ -5754,6 +6685,45 @@ components:
           type: integer
         is_active:
           type: boolean
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        period_start:
+          type: string
+          format: date-time
+        period_end:
+          type: string
+          format: date-time
+        method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        note:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by_name:
+          type: string
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - created_by_name
+      - id
+      - period_end
+      - period_start
     PaymentInRequest:
       type: object
       properties:
@@ -5766,6 +6736,22 @@ components:
       required:
       - amount
       - method
+    PaymentMethodEnum:
+      enum:
+      - cash
+      - card
+      - transfer
+      - click
+      - payme
+      - other
+      type: string
+      description: |-
+        * `cash` - Naqd
+        * `card` - Karta
+        * `transfer` - O'tkazma
+        * `click` - Click
+        * `payme` - Payme
+        * `other` - Boshqa
     Period:
       type: object
       properties:
@@ -6528,6 +7514,35 @@ components:
           type: boolean
       required:
       - text
+    ResetCompleteRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          maxLength: 6
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - token
+    ResetStartRequest:
+      type: object
+      properties:
+        login:
+          type: string
+          minLength: 1
+          maxLength: 150
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: uz
+      required:
+      - login
     ReturnCreateRequest:
       type: object
       properties:
@@ -7097,6 +8112,37 @@ components:
       description: |-
         * `open` - Ochiq
         * `closed` - Yopilgan
+    SignupCompleteRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - token
+    SignupStartRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        shop_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: uz
+      required:
+      - full_name
+      - shop_name
     SourceEnum:
       enum:
       - cbu

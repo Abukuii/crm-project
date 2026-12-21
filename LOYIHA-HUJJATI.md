@@ -317,7 +317,7 @@ Parollar **Argon2** bilan hashlanadi, minimal uzunlik 8.
 ## 8. API — barcha endpointlar
 
 Bazaviy manzil: `/api/v1/`. Hujjati: `/api/docs/` (Swagger, kirgandan keyin ko'rinadi),
-sxemasi: `/api/schema/`, sog'liq: `/api/health/`, Django admin: `/admin/`.
+sxemasi: `/api/schema/`, sog'liq: `/api/health/`, Django admin: `/django-admin/`, platforma paneli (SPA): `/admin`.
 
 | Prefiks | Endpointlar |
 |---|---|
@@ -531,7 +531,7 @@ Mos bo'lmasa — build yiqiladi. Shuning uchun backend API'ni o'zgartirgach,
   rang `#ea580c`.
 - **Service worker** — `src/sw.ts`, `injectManifest` strategiyasi (o'zimiz yozganmiz,
   chunki push kerak). Ilova qobig'i (`index.html`, JS, CSS, ikonkalar) keshlanadi;
-  `/api/`, `/admin/`, `/static/`, `/media/` — **har doim tarmoqqa ketadi**.
+  `/api/`, `/django-admin/`, `/static/`, `/media/` — **har doim tarmoqqa ketadi**.
 - **Yangilanish** — `registerType: "prompt"`: yangi versiya o'zi qayta yuklamaydi,
   foydalanuvchidan so'raladi (kassir savdo o'rtasida uzilib qolmasligi uchun).
 - **Push bildirishnomalar** — Web Push + VAPID (`py_vapid` / `pywebpush`).

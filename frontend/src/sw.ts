@@ -33,10 +33,10 @@ precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
 // Sahifa ochilganda index.html keshdan beriladi (SPA marshrutlari shu yerda hal bo'ladi).
-// /api/, /admin/ (Django admin), /static/, /media/ — har doim tarmoqqa ketadi.
+// /api/, /django-admin/ (Django admin), /static/, /media/ — har doim tarmoqqa ketadi.
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL("/index.html"), {
-    denylist: [/^\/api\//, /^\/admin\//, /^\/static\//, /^\/media\//],
+    denylist: [/^\/api\//, /^\/django-admin\//, /^\/static\//, /^\/media\//],
   }),
 );
 

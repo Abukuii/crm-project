@@ -66,6 +66,25 @@ def _grace_key(jti: str) -> str:
     return f"jwt-rotation-grace:{jti}"
 
 
+def _looks_like_phone(value: str) -> bool:
+    from apps.saas.services import looks_like_phone
+
+    return looks_like_phone(value)
+
+
+def _normalize_phone(value: str) -> str:
+    from apps.saas.services import normalize_phone
+
+    return normalize_phone(value)
+
+
+def _touch_seen(tenant_id) -> None:
+    """Admin panelidagi "oxirgi faollik" uchun."""
+    from apps.saas.services import touch_seen
+
+    touch_seen(tenant_id)
+
+
 def _issue_tokens(user: User) -> tuple[str, str]:
     refresh = LoginSerializer.get_token(user)
     return str(refresh.access_token), str(refresh)
@@ -79,7 +98,15 @@ class LoginView(APIView):
     throttle_scope = "login"
 
     def post(self, request):
-        serializer = LoginSerializer(data=request.data, context={"request": request})
+        data = request.data.copy() if hasattr(request.data, "copy") else dict(request.data)
+        # Ommaviy ro'yxatdan o'tganlar login sifatida telefon raqamidan foydalanadi:
+        # "+998 90 123-45-67" → "998901234567"
+        username = str(data.get("username", "")).strip()
+        if _looks_like_phone(username):
+            phone = _normalize_phone(username)
+            if phone != username and User.objects.filter(username=phone).exists():
+                data["username"] = phone
+        serializer = LoginSerializer(data=data, context={"request": request})
         try:
             serializer.is_valid(raise_exception=True)
         except (serializers.ValidationError, AuthenticationFailed):
@@ -89,6 +116,7 @@ class LoginView(APIView):
                 status_code=status.HTTP_401_UNAUTHORIZED,
             ) from None
         user = serializer.user
+        _touch_seen(user.tenant_id)
         audit.record(
             action="auth.login", entity="user", entity_id=user.pk, user=user, request=request
         )
@@ -137,6 +165,8 @@ class RefreshView(APIView):
             )
             _clear_refresh_cookie(response)
             return response
+        if old:
+            _touch_seen(old.get("tenant_id"))
         if old and "refresh" in serializer.validated_data:
             cache.set(
                 _grace_key(old[jwt_settings.JTI_CLAIM]), 1, settings.JWT_ROTATION_GRACE_SECONDS
@@ -183,6 +213,7 @@ class LogoutView(APIView):
 @extend_schema(request=MeSerializer, responses=MeSerializer)
 class MeView(APIView):
     permission_classes = [IsAuthenticated, IsTenantMember]
+    allow_read_only_tenant = True
 
     def get(self, request):
         return Response(MeSerializer(request.user).data)

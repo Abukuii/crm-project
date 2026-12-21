@@ -23,7 +23,8 @@ www.{$APP_DOMAIN} {
 		max_size 10MB
 	}
 
-	@backend path /api/* /admin/* /static/*
+	# /admin — platforma egasi paneli (SPA); Django admin — /django-admin/
+	@backend path /api/* /{$DJANGO_ADMIN_PATH:django-admin}/* /static/*
 	handle @backend {
 		reverse_proxy api:8000
 	}

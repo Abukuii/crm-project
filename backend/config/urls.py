@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
@@ -18,10 +19,12 @@ api_v1 = [
     path("reports/", include("apps.reports.views")),
     path("dataio/", include("apps.dataio.urls")),
     path("notifications/", include("apps.notifications.urls")),
+    path("saas/", include("apps.saas.urls")),
 ]
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    # /admin — platforma egasi paneli (SPA); Django admin yashirin manzilda
+    path(f"{settings.DJANGO_ADMIN_PATH}/", admin.site.urls),
     path("api/health/", HealthView.as_view(), name="health"),
     path("api/v1/", include(api_v1)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

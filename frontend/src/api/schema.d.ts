@@ -1345,6 +1345,330 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/saas/admin/ai/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_saas_admin_ai_retrieve"];
+        put?: never;
+        post: operations["v1_saas_admin_ai_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/admin/auth/login/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_admin_auth_login_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/admin/auth/logout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_admin_auth_logout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/admin/auth/refresh/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_admin_auth_refresh_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/admin/me/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_saas_admin_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/admin/overview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_saas_admin_overview_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/admin/tenants/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_saas_admin_tenants_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/admin/tenants/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_saas_admin_tenants_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1_saas_admin_tenants_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/saas/admin/tenants/{id}/extend/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_saas_admin_tenants_extend_retrieve"];
+        put?: never;
+        post: operations["v1_saas_admin_tenants_extend_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1_saas_admin_tenants_extend_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/saas/ai/insights/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET — oxirgi tahlil (bo'lsa), POST — yangi tahlil (kuniga cheklangan). */
+        get: operations["v1_saas_ai_insights_retrieve"];
+        put?: never;
+        /** @description GET — oxirgi tahlil (bo'lsa), POST — yangi tahlil (kuniga cheklangan). */
+        post: operations["v1_saas_ai_insights_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/contacts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Login sahifasi uchun platforma egasining kontaktlari. */
+        get: operations["v1_saas_contacts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/email/start/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_email_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/email/verify/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_email_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/flow/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Sayt shu manzilni har 2-3 soniyada so'raydi: bot kod yubordimi? */
+        get: operations["v1_saas_flow_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/reset/complete/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_reset_complete_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/reset/start/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_reset_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/signup/complete/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_signup_complete_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/signup/start/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_signup_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/signup/verify/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_saas_signup_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saas/subscription/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_saas_subscription_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sales/customers/": {
         parameters: {
             query?: never;
@@ -1750,6 +2074,87 @@ export interface components {
         Access: {
             access: string;
         };
+        AdminAccess: {
+            access: string;
+        };
+        AdminAuth: {
+            user: components["schemas"]["AdminMe"];
+            access: string;
+        };
+        AdminLoginRequest: {
+            username: string;
+            password: string;
+        };
+        AdminMe: {
+            id: number;
+            username: string;
+            name: string;
+        };
+        AdminOverview: {
+            total: number;
+            by_status: {
+                [key: string]: number;
+            };
+            /** Format: decimal */
+            mrr: string;
+            /** Format: decimal */
+            paid_this_month: string;
+            active_7d: number;
+            inactive_14d: number;
+            signups_30d: {
+                [key: string]: unknown;
+            }[];
+            expiring_7d: {
+                [key: string]: unknown;
+            }[];
+        };
+        AdminTenant: {
+            id: number;
+            name: string;
+            phone: string;
+            readonly owner_name: string;
+            readonly owner_login: string;
+            readonly owner_email: string;
+            readonly owner_telegram: string;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string;
+            readonly status: string;
+            readonly status_label: string;
+            readonly source: string;
+            /** Format: date-time */
+            readonly trial_ends_at: string | null;
+            /** Format: date-time */
+            readonly paid_until: string | null;
+            /** Format: date-time */
+            readonly ends_at: string | null;
+            readonly days_left: number;
+            readonly monthly_price: string;
+            /** Format: date-time */
+            readonly last_seen_at: string | null;
+            /** Format: date-time */
+            last_sale_at: string | null;
+            /** Format: date-time */
+            readonly last_activity_at: string | null;
+            readonly inactive_days: number | null;
+            readonly sales_30d: number;
+            readonly revenue_30d: string;
+            users_count: number;
+            readonly admin_note: string;
+        };
+        AdminTenantDetail: {
+            tenant: components["schemas"]["AdminTenant"];
+            payments: components["schemas"]["Payment"][];
+        };
+        AiResult: {
+            summary: string;
+            good: string[];
+            problems: string[];
+            actions: string[];
+            /** Format: date-time */
+            created_at: string;
+            cached: boolean;
+        };
         AuthResponse: {
             access: string;
             user: components["schemas"]["Me"];
@@ -1816,6 +2221,16 @@ export interface components {
             name: string;
             parent?: number | null;
             sort?: number;
+        };
+        CodeRequest: {
+            token: string;
+            code: string;
+        };
+        Contacts: {
+            name: string;
+            telegram: string;
+            phone: string;
+            email: string;
         };
         /**
          * @description * `UZS` - So'm
@@ -1928,6 +2343,13 @@ export interface components {
          * @enum {string}
          */
         DebtPaymentMethodEnum: "cash" | "card" | "transfer";
+        EmailCodeRequest: {
+            code: string;
+        };
+        EmailStartRequest: {
+            /** Format: email */
+            email: string;
+        };
         ExchangeRate: {
             readonly id: number;
             readonly currency: string;
@@ -1979,6 +2401,36 @@ export interface components {
             /** Format: decimal */
             total: string;
             count: number;
+        };
+        /**
+         * @description * `cash` - cash
+         *     * `card` - card
+         *     * `transfer` - transfer
+         *     * `click` - click
+         *     * `payme` - payme
+         *     * `other` - other
+         * @enum {string}
+         */
+        ExtendMethodEnum: "cash" | "card" | "transfer" | "click" | "payme" | "other";
+        ExtendRequest: {
+            /** @default 1 */
+            months: number;
+            /** Format: decimal */
+            amount?: string | null;
+            /** @default cash */
+            method: components["schemas"]["ExtendMethodEnum"];
+            /** @default  */
+            note: string;
+        };
+        Flow: {
+            token: string;
+            telegram_url: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        FlowStatus: {
+            stage: string;
+            phone: string;
         };
         Health: {
             status: string;
@@ -2053,6 +2505,25 @@ export interface components {
             /** Format: decimal */
             readonly max_discount_percent: string;
             readonly has_pin: boolean;
+        };
+        MySubscription: {
+            status: string;
+            status_label: string;
+            /** Format: date-time */
+            trial_ends_at: string;
+            /** Format: date-time */
+            paid_until: string | null;
+            /** Format: date-time */
+            ends_at: string;
+            days_left: number;
+            read_only: boolean;
+            /** Format: decimal */
+            monthly_price: string;
+            email: string;
+            email_verified: boolean;
+            telegram_linked: boolean;
+            ai_enabled: boolean;
+            contacts: components["schemas"]["Contacts"];
         };
         PaginatedBranchList: {
             /** @example 123 */
@@ -2279,6 +2750,14 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["User"][];
         };
+        PatchedAdminTenantUpdateRequest: {
+            is_active?: boolean;
+            admin_note?: string;
+            /** Format: decimal */
+            monthly_price?: string;
+            /** Format: date-time */
+            trial_ends_at?: string;
+        };
         PatchedBranchRequest: {
             /** Nomi */
             name?: string;
@@ -2438,11 +2917,36 @@ export interface components {
             branch?: number;
             is_active?: boolean;
         };
+        Payment: {
+            readonly id: number;
+            /** Format: decimal */
+            amount: string;
+            months?: number;
+            /** Format: date-time */
+            period_start: string;
+            /** Format: date-time */
+            period_end: string;
+            method?: components["schemas"]["PaymentMethodEnum"];
+            note?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly created_by_name: string;
+        };
         PaymentInRequest: {
             method: components["schemas"]["SalePaymentMethodEnum"];
             /** Format: decimal */
             amount: string;
         };
+        /**
+         * @description * `cash` - Naqd
+         *     * `card` - Karta
+         *     * `transfer` - O'tkazma
+         *     * `click` - Click
+         *     * `payme` - Payme
+         *     * `other` - Boshqa
+         * @enum {string}
+         */
+        PaymentMethodEnum: "cash" | "card" | "transfer" | "click" | "payme" | "other";
         Period: {
             sales_count: number;
             /** Format: decimal */
@@ -2741,6 +3245,16 @@ export interface components {
             due_date?: string | null;
             is_done?: boolean;
         };
+        ResetCompleteRequest: {
+            token: string;
+            code?: string;
+            password: string;
+        };
+        ResetStartRequest: {
+            login: string;
+            /** @default uz */
+            language: components["schemas"]["LanguageEnum"];
+        };
         ReturnCreateRequest: {
             items: components["schemas"]["ReturnItemRequest"][];
             refund_method: components["schemas"]["RefundMethodEnum"];
@@ -2974,6 +3488,16 @@ export interface components {
          * @enum {string}
          */
         ShiftStatusEnum: "open" | "closed";
+        SignupCompleteRequest: {
+            token: string;
+            password: string;
+        };
+        SignupStartRequest: {
+            full_name: string;
+            shop_name: string;
+            /** @default uz */
+            language: components["schemas"]["LanguageEnum"];
+        };
         /**
          * @description * `cbu` - Markaziy bank
          *     * `manual` - Qo'lda
@@ -5932,6 +6456,560 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_ai_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiResult"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_ai_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiResult"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_auth_login_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLoginRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminLoginRequest"];
+                "multipart/form-data": components["schemas"]["AdminLoginRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuth"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_auth_logout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Chiqildi */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_saas_admin_auth_refresh_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccess"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMe"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_overview_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverview"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_tenants_list: {
+        parameters: {
+            query?: {
+                activity?: "active" | "inactive";
+                search?: string;
+                status?: "active" | "blocked" | "expired" | "trial";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTenant"][];
+                };
+            };
+        };
+    };
+    v1_saas_admin_tenants_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTenantDetail"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_tenants_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAdminTenantUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAdminTenantUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAdminTenantUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTenantDetail"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_tenants_extend_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTenantDetail"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_tenants_extend_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ExtendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExtendRequest"];
+                "multipart/form-data": components["schemas"]["ExtendRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTenantDetail"];
+                };
+            };
+        };
+    };
+    v1_saas_admin_tenants_extend_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAdminTenantUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAdminTenantUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAdminTenantUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTenantDetail"];
+                };
+            };
+        };
+    };
+    v1_saas_ai_insights_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiResult"];
+                };
+            };
+        };
+    };
+    v1_saas_ai_insights_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiResult"];
+                };
+            };
+        };
+    };
+    v1_saas_contacts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contacts"];
+                };
+            };
+        };
+    };
+    v1_saas_email_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailStartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmailStartRequest"];
+                "multipart/form-data": components["schemas"]["EmailStartRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_saas_email_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmailCodeRequest"];
+                "multipart/form-data": components["schemas"]["EmailCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySubscription"];
+                };
+            };
+        };
+    };
+    v1_saas_flow_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowStatus"];
+                };
+            };
+        };
+    };
+    v1_saas_reset_complete_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetCompleteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResetCompleteRequest"];
+                "multipart/form-data": components["schemas"]["ResetCompleteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_saas_reset_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetStartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResetStartRequest"];
+                "multipart/form-data": components["schemas"]["ResetStartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Flow"];
+                };
+            };
+        };
+    };
+    v1_saas_signup_complete_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupCompleteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SignupCompleteRequest"];
+                "multipart/form-data": components["schemas"]["SignupCompleteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+        };
+    };
+    v1_saas_signup_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupStartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SignupStartRequest"];
+                "multipart/form-data": components["schemas"]["SignupStartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Flow"];
+                };
+            };
+        };
+    };
+    v1_saas_signup_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CodeRequest"];
+                "multipart/form-data": components["schemas"]["CodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowStatus"];
+                };
+            };
+        };
+    };
+    v1_saas_subscription_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySubscription"];
                 };
             };
         };
